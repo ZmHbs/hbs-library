@@ -1,0 +1,18 @@
+{
+  "name": "HBS问题解决方案",
+  "short_name": "HBS方案库",
+  "description": "个人问题解决方案库（加密离线版）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#21194b",
+  "theme_color": "#1a1437",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

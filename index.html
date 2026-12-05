@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1a1437">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>HBS问题解决方案</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <section id="lockScreen" class="lock-screen">
+    <form id="unlockForm" class="lock-card">
+      <div class="lock-brand">
+        <span class="brand-mark">H</span>
+        <div>
+          <h1>HBS问题解决方案</h1>
+          <small>ENCRYPTED PERSONAL LIBRARY</small>
+        </div>
+      </div>
+      <p class="lock-desc">资料库已通过 AES-256-GCM 端到端加密。输入你的口令在本机解密阅读。</p>
+      <label for="passphrase">解锁口令</label>
+      <input id="passphrase" type="password" required autocomplete="current-password" placeholder="输入你设置的访问口令">
+      <label class="checkbox"><input id="rememberKey" type="checkbox" checked> 在本机记住解锁状态（可随时点顶部“锁定”清除）</label>
+      <p id="lockError" class="lock-error" hidden></p>
+      <button id="unlockBtn" type="submit" class="primary full-btn">解锁方案库</button>
+    </form>
+  </section>
+
+  <div id="appShell" hidden>
+    <header>
+      <button id="brand" class="brand" type="button">
+        <span class="brand-mark">H</span>
+        <span>HBS方案库<small id="syncStamp">离线就绪</small></span>
+      </button>
+      <nav aria-label="主导航">
+        <button class="nav active" id="navLibrary" type="button">方案库</button>
+        <button class="nav" id="navFavorites" type="button">收藏</button>
+        <button class="nav" id="navArchive" type="button">归档</button>
+      </nav>
+      <div class="header-right">
+        <button id="syncBtn" class="subtle" type="button" title="拉取最新加密资料库">↻ 更新</button>
+        <button id="lockBtn" class="subtle" type="button" title="清除本机解锁状态并锁定">🔒 锁定</button>
+      </div>
+    </header>
+
+    <main id="libraryPage">
+      <section class="hero">
+        <div class="eyebrow">属于你自己的问题解决方案库</div>
+        <h1>随时查阅每一次经验 · <span>快速复用方案</span></h1>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="query" type="search" placeholder="搜索问题、分类、标签或正文…" aria-label="搜索资料">
+          <button id="clearQuery" class="icon-button" type="button" aria-label="清空搜索" hidden>×</button>
+          <button id="searchButton" class="search-btn" type="button">搜索</button>
+        </div>
+        <div class="hero-meta">
+          <span><b id="totalCount">0</b> 份资料</span><i></i>
+          <span><b id="favoriteCount">0</b> 个收藏</span><i></i>
+          <span><b id="categoryCount">0</b> 个分类</span>
+        </div>
+      </section>
+
+      <section class="collection">
+        <div class="collection-head">
+          <div>
+            <span class="eyebrow">YOUR KNOWLEDGE, READY TO USE</span>
+            <h2 id="listTitle">我的方案库 <small id="resultCount"></small></h2>
+          </div>
+          <select id="sort" aria-label="排序方式">
+            <option value="recent">最近更新</option>
+            <option value="title">标题排序</option>
+          </select>
+        </div>
+        <div id="categories" class="category-tabs" role="tablist" aria-label="分类筛选"></div>
+        <button id="activeTag" class="active-tag" type="button" hidden></button>
+        <div id="cards" class="cards"></div>
+        <div id="empty" class="empty" hidden>
+          <div class="empty-icon">▤</div>
+          <h3 id="emptyTitle">没有找到相关方案</h3>
+          <p id="emptyText">换个关键词，或清空搜索查看全部方案。</p>
+        </div>
+      </section>
+
+      <footer>
+        <span id="status" role="status">本地解密完成 · 支持离线阅读</span>
+        <span>HBS · 手机离线版</span>
+      </footer>
+    </main>
+
+    <main id="detailPage" hidden>
+      <div class="detail-top">
+        <button id="backLibrary" class="subtle" type="button">← 返回列表</button>
+        <div class="detail-actions">
+          <button id="detailFavorite" type="button">☆ 收藏</button>
+          <button id="detailCopy" class="primary" type="button">复制正文</button>
+        </div>
+      </div>
+      <section class="detail-hero">
+        <span class="eyebrow" id="detailCategory"></span>
+        <h1 id="detailTitle"></h1>
+        <p id="detailSummary"></p>
+        <div id="detailTags" class="tags"></div>
+        <small id="detailDate"></small>
+      </section>
+      <article class="detail-article">
+        <div class="article-heading">
+          <h2>方案正文</h2>
+          <button id="articleCopy" type="button">复制正文</button>
+        </div>
+        <p id="detailWarning" class="notice" hidden></p>
+        <div id="detailBody" class="prose"></div>
+      </article>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js"></script>
+</body>
+</html>
